@@ -1,35 +1,53 @@
-# SecureX-VPN
-vpn  pro world vpn 
-# SecureX VPN — starter project
-
-Premium black-and-blue starter for a VPN website and Flutter Android app.
+# SecureX VPN Website v2 — account and admin starter
 
 ## What is included
-- `website/`: responsive landing page with feature, plans and FAQ sections.
-- `android/`: Flutter UI prototype with connect-state demo, server picker, premium toggle and an ad placeholder.
+- Premium black/blue responsive marketing home page
+- Firebase email/password registration and login
+- User dashboard (account profile and plan label)
+- Admin dashboard (read-only user list and counts)
+- Privacy and Terms starter pages
+- Firestore security rules
 
-## Important: this is not a functioning VPN service yet
-The Android Connect button only changes the demo screen state. No VPN tunnel is created, no traffic is encrypted or routed, no user accounts are stored, no ads are served, and no payments are processed. Do not present this prototype as a security product or use it to protect traffic.
+**Important:** This is a website/account starter, NOT a working VPN. It does not create WireGuard tunnels, route traffic, provide VPN servers, run ads, or collect payments. Do not advertise VPN protection until the VPN infrastructure has been built and tested.
 
-A production service still needs, at minimum:
-1. A properly configured WireGuard server fleet and firewall/network design.
-2. A secure backend for account entitlements, device registration, short-lived VPN configuration delivery, subscription status and abuse prevention.
-3. Native Android VPN integration using Android's `VpnService` and a vetted WireGuard implementation, with lifecycle, reconnect, DNS, IPv6 and leak testing.
-4. Privacy policy, terms, support process, incident response and applicable legal/compliance review (including India-specific CERT-In requirements where applicable).
-5. Google Play Billing for in-app digital subscriptions where required by Play policy, plus server-side purchase verification.
-6. AdMob integration only after consent/privacy setup and policy review. Do not show ads while a user is using an active VPN tunnel if the ad flow could interfere with connectivity or policy compliance; design placements carefully.
+## 1. Put files in your GitHub Pages repository
+Upload all files and folders in this package to the ROOT of your existing repository `SecureX-VPN`, preserving the `js` folder. Replace the existing `index.html` and `style.css`. Commit changes. Wait for GitHub Pages deployment.
 
-## Preview the website
-Open `website/index.html` in a browser. No build tools are required.
+## 2. Create Firebase project (free tier subject to quotas and terms)
+1. Go to https://console.firebase.google.com/ and create a project named SecureX-VPN.
+2. Add a Web App (</>) and copy its Firebase config.
+3. Open `js/firebase-config.js` and replace the four `PASTE_...` placeholders with the values from Firebase. The Firebase web config is intended for client apps; never paste a service-account/private key here.
+4. In Firebase Console > Authentication > Sign-in method, enable Email/Password.
+5. In Firebase Console > Firestore Database, create a database.
+6. Open Firestore Rules, paste the contents of `firestore.rules`, and Publish.
+7. Authentication > Settings > Authorized domains: add `useai87-cyber.github.io` if it is not already listed.
 
-## Run the Android UI prototype
-1. Install Flutter SDK and Android Studio.
-2. Open a terminal in the `android` folder.
-3. Run `flutter create .` once to generate the Android platform wrapper files.
-4. Run `flutter pub get`.
-5. Run `flutter run` with an Android emulator or USB-debugging-enabled phone.
+## 3. Create the first admin safely
+1. Register your own account through `https://useai87-cyber.github.io/SecureX-VPN/login.html#register`.
+2. In Firebase Console > Firestore Database > Data, open `users`.
+3. Find the document whose ID is your Firebase Authentication user UID.
+4. Change its `role` field from `user` to `admin` using the Firebase Console as project owner.
+5. Keep the Firestore rules published. Browser users cannot change their role or plan.
 
-If Flutter is not installed, install it using the official guide: https://docs.flutter.dev/get-started/install
+Never share your Firebase password or service account key. Admin page URL:
+`https://useai87-cyber.github.io/SecureX-VPN/admin.html`
 
-## Next implementation milestone
-Before adding ads or payments, implement and test the real WireGuard connection path and secure backend. Keep demo labels visible until that work is complete.
+## 4. Test
+- Register a test user.
+- Sign out and sign in.
+- Open dashboard.html.
+- Open admin.html using the admin account.
+- A normal user should see Access denied on admin.html.
+
+## 5. Important production work still required
+- Add email verification, password reset, abuse protection, monitoring, and a proper support contact.
+- Have a security professional review rules and data model.
+- Implement admin actions only through trusted server-side code, never by trusting browser fields.
+- Add a real payment provider and verify payments server-side before changing a plan.
+- Add AdMob only in the Android app and follow Google ad policies; website ads need a separate compliant implementation.
+- Draft a complete privacy notice and terms reviewed for your operating locations.
+- Build and independently test the WireGuard server and Android VPN integration.
+- Follow applicable Indian CERT-In requirements and other laws in each target country.
+
+## Local preview
+Because the JavaScript uses ES modules, do not open pages using `file://`. Use GitHub Pages, or run a local static server from this folder (for example VS Code Live Server).
